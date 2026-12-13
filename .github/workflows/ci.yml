@@ -11,17 +11,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: actions/cache@v4
-        with:
-          path: ~/.ccache
-          key: ccache-${{ hashFiles('ladybug/**/CMakeLists.txt') }}
-          restore-keys: ccache-
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build ccache libssl-dev
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@5ebbd400eff9e74630f759d94ddd7b6c26299639 # v1.2
+        with:
+          key: extension-template-${{ runner.os }}-${{ github.ref }}
+          max-size: 2G
+          restore-keys: |
+            extension-template-${{ runner.os }}-refs/heads/main
+            extension-template-${{ runner.os }}-
       - name: Build and test
         run: make test
+      - name: Show ccache stats
+        run: ccache -s
       - name: Upload extension artifact
         uses: actions/upload-artifact@v4
         with:
